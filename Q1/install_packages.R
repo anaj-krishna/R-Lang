@@ -7,6 +7,7 @@ packages <- c(
   "osmdata",
   "remotes",
   "readxl",
+  "readr",
 )
 
 install.packages(packages)
