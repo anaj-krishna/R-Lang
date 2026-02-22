@@ -8,6 +8,10 @@ packages <- c(
   "remotes",
   "readxl",
   "readr",
+  "tidyr",
+  "lubridate",
+  "scales",
+  "rdwd"
 )
 
 install.packages(packages)
