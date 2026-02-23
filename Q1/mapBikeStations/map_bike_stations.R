@@ -8,6 +8,7 @@ library(ggplot2)
 library(dplyr)
 library(rnaturalearth)
 library(rnaturalearthdata)
+library(gridExtra)
 
 # ── 1. Load station data ─────────────────────────────────────
 stations <- read.csv("/home/user/Desktop/Cylcle_R/Q1/DataSet/bike_stations_berlin_muenster.csv",
@@ -51,6 +52,7 @@ germany_muenster <- crop_germany(bbox_muenster)
 # Subset stations
 st_berlin   <- stations_sf %>% filter(city == "Berlin")
 st_muenster <- stations_sf %>% filter(city == "Münster")
+st_muenster <- st_muenster %>% mutate(station_number = row_number())
 
 # ── 6. Shared theme & colour scale ───────────────────────────
 base_theme <- theme_minimal(base_size = 11) +
@@ -132,6 +134,30 @@ p_muenster <- make_map(
   subtitle = "Selected: Hammer Straße"
 )
 
+# Add station numbers to Munster map
+p_muenster_numbered <- p_muenster +
+  geom_sf_text(data = st_muenster,
+               aes(label = station_number),
+               size = 3,
+               fontface = "bold",
+               colour = "#8E2A2A",
+               nudge_y = 0.002)
+
+# Munster station legend table
+muenster_legend <- st_muenster %>%
+  st_drop_geometry() %>%
+  select(station_number, station) %>%
+  arrange(station_number) %>%
+  rename("Number" = station_number, "Station Name" = station)
+
+p_muenster_table <- tableGrob(muenster_legend, rows = NULL)
+p_muenster_combined <- gridExtra::grid.arrange(
+  p_muenster_numbered,
+  p_muenster_table,
+  nrow = 1,
+  widths = c(3, 2)
+)
+
 # ── 9. Combined overview map (both cities) ───────────────────
 bbox_all <- c(xmin = 6.5, xmax = 15.0,
               ymin = 51.0, ymax = 53.5)
@@ -166,6 +192,6 @@ p_overview <- ggplot() +
 # ── 10. Save plots ────────────────────────────────────────────
 ggsave("map_overview.png",  p_overview,  width = 8, height = 6, dpi = 150)
 ggsave("map_berlin.png",    p_berlin,    width = 7, height = 6, dpi = 150)
-ggsave("map_muenster.png",  p_muenster,  width = 6, height = 5, dpi = 150)
+ggsave("map_muenster.png",  p_muenster_combined,  width = 11, height = 5, dpi = 150)
 
 message("✓ Maps saved: map_overview.png, map_berlin.png, map_muenster.png")
