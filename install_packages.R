@@ -15,4 +15,4 @@ packages <- c(
 )
 
 install.packages(packages)
-#remotes::install_github("ropensci/rnaturalearthhires")
+remotes::install_github("ropensci/rnaturalearthhires")
